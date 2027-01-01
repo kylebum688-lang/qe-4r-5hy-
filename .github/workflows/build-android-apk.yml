@@ -59,47 +59,47 @@ jobs:
             cp -r "$TPL_SRC"/* "$d/"
           done
 
-      - name: Inspect and enforce Android export preset
+      - name: Verify and enforce Android export preset
         run: |
           set -euo pipefail
-          echo "=== BEFORE ==="
-          ls -la export_presets.cfg || true
-          cat export_presets.cfg || true
-          if ! grep -q 'name="Android"' export_presets.cfg 2>/dev/null; then
-            cat > export_presets.cfg <<'EOF'
-[preset.0]
-
-name="Android"
-platform="Android"
-runnable=true
-dedicated_server=false
-custom_features=""
-export_filter="all_resources"
-include_filter=""
-exclude_filter=""
-export_path="build/android/game-debug.apk"
-encryption_include_filters=""
-encryption_exclude_filters=""
-encrypt_pck=false
-encrypt_directory=false
-script_export_mode=1
-
-[preset.0.options]
-
-custom_template/debug=""
-custom_template/release=""
-gradle_build/use_gradle_build=false
-package/unique_name="com.ariccodani.tacticalshooter"
-package/name="Tactical Shooter"
-architectures/arm64-v8a=true
-architectures/armeabi-v7a=false
-architectures/x86_64=false
-architectures/x86=false
-version/code=1
-version/name="0.1.0"
-xr_features/xr_mode=0
-EOF
-          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("export_presets.cfg")
+          text = p.read_text(encoding="utf-8", errors="ignore") if p.exists() else ""
+          if 'name="Android"' not in text:
+              p.write_text(
+                  '[preset.0]\n\n'
+                  'name="Android"\n'
+                  'platform="Android"\n'
+                  'runnable=true\n'
+                  'dedicated_server=false\n'
+                  'custom_features=""\n'
+                  'export_filter="all_resources"\n'
+                  'include_filter=""\n'
+                  'exclude_filter=""\n'
+                  'export_path="build/android/game-debug.apk"\n'
+                  'encryption_include_filters=""\n'
+                  'encryption_exclude_filters=""\n'
+                  'encrypt_pck=false\n'
+                  'encrypt_directory=false\n'
+                  'script_export_mode=1\n\n'
+                  '[preset.0.options]\n\n'
+                  'custom_template/debug=""\n'
+                  'custom_template/release=""\n'
+                  'gradle_build/use_gradle_build=false\n'
+                  'package/unique_name="com.ariccodani.tacticalshooter"\n'
+                  'package/name="Tactical Shooter"\n'
+                  'architectures/arm64-v8a=true\n'
+                  'architectures/armeabi-v7a=false\n'
+                  'architectures/x86_64=false\n'
+                  'architectures/x86=false\n'
+                  'version/code=1\n'
+                  'version/name="0.1.0"\n'
+                  'xr_features/xr_mode=0\n',
+                  encoding="utf-8",
+              )
+          print(p.read_text(encoding="utf-8"))
+          PY
           mkdir -p build/android
 
       - name: Export Android Debug APK
