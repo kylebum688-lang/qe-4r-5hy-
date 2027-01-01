@@ -1,0 +1,32 @@
+﻿name: Build Godot Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  export-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Ensure build output folder exists
+        run: mkdir -p build/android
+
+      - name: Export Android APK (Godot 4.8)
+        uses: dulvui/godot-android-export@v1
+        with:
+          godot_version: "4.8"
+          release_type: "stable"
+          preset_name: "Android"
+          export_path: "build/android/game-debug.apk"
+          export_as_aab: "false"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: redmi-14c-android12-apk
+          path: build/android/game-debug.apk
+          retention-days: 14
