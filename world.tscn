@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://cbsfge86p5duw"]
+
+[ext_resource type="Script" uid="uid://bcmqr25i5r7r6" path="res://world.gd" id="1_f3sb7"]
+[ext_resource type="PackedScene" uid="uid://dd3ycj7uuacla" path="res://player.tscn" id="2_aqk2v"]
+[ext_resource type="PackedScene" uid="uid://c4cxaavgjan8q" path="res://chicken_shoot_gun_-_industrial_map(1).glb" id="2_fj7yv"]
+[ext_resource type="Script" uid="uid://ck8bs35b7n1xf" path="res://world_environment.gd" id="3_036b0"]
+[ext_resource type="Script" uid="uid://fakh7mltarll" path="res://chicken_shoot_gun___industrial_map(1).gd" id="3_tlwt5"]
+[ext_resource type="Script" uid="uid://brkryqo0ht6rp" path="res://hud.gd" id="4_dwbse"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sweqy"]
+sky_top_color = Color(0.18039216, 0.4862745, 0.9647059, 1)
+sky_horizon_color = Color(0.72156864, 0.8627451, 1, 1)
+sky_curve = 0.12183765
+ground_bottom_color = Color(0.2901961, 0.33333334, 0.40784314, 1)
+ground_horizon_color = Color(0.5764706, 0.77254903, 0.99215686, 1)
+ground_energy_multiplier = 0.7
+use_debanding = false
+
+[sub_resource type="Sky" id="Sky_fj7yv"]
+sky_material = SubResource("ProceduralSkyMaterial_sweqy")
+
+[sub_resource type="Environment" id="Environment_tlwt5"]
+background_mode = 2
+sky = SubResource("Sky_fj7yv")
+tonemap_mode = 4
+
+[node name="World" type="Node3D" unique_id=1180823050]
+script = ExtResource("1_f3sb7")
+player_scene = ExtResource("2_aqk2v")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1885795419]
+environment = SubResource("Environment_tlwt5")
+script = ExtResource("3_036b0")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1239127127]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=230782407]
+_spawnable_scenes = PackedStringArray("uid://dd3ycj7uuacla")
+spawn_path = NodePath("../Players")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=2091351908]
+script = ExtResource("4_dwbse")
+preview_camera_path = NodePath("../Camera3D")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD" unique_id=1921280601]
+custom_minimum_size = Vector2(420, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -210.0
+offset_top = -75.5
+offset_right = 210.0
+offset_bottom = 75.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HostButton" type="Button" parent="HUD/VBoxContainer" unique_id=2065791074]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "Host LAN"
+
+[node name="IPInput" type="LineEdit" parent="HUD/VBoxContainer" unique_id=1457883596]
+layout_mode = 2
+placeholder_text = "Host IP"
+
+[node name="JoinButton" type="Button" parent="HUD/VBoxContainer" unique_id=1957322130]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "Join LAN"
+
+[node name="Crosshair" type="ColorRect" parent="HUD" unique_id=1259192157]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 3.0
+offset_bottom = 3.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Sketchfab_Scene" parent="." unique_id=407822693 instance=ExtResource("2_fj7yv")]
+script = ExtResource("3_tlwt5")
+
+[node name="Players" type="Node3D" parent="." unique_id=989675762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.079438, -10.320994, 0)
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1521131093]
+transform = Transform3D(0.99722475, 0.038862668, -0.06350295, -0.013818919, 0.93474805, 0.35504237, 0.07315717, -0.3531795, 0.932691, 0, 12.113823, 0)
+
+[connection signal="pressed" from="HUD/VBoxContainer/HostButton" to="." method="host_game"]
+[connection signal="pressed" from="HUD/VBoxContainer/JoinButton" to="." method="join_game"]
+
+[editable path="Sketchfab_Scene"]
