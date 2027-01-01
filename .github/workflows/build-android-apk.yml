@@ -1,14 +1,65 @@
-- name: Setup JDK 17
+﻿name: Build Godot Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  export-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
         id: java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: "12266719"
-          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
+      - name: Install Android SDK & Platform 34
         env:
           JAVA_HOME: ${{ steps.java.outputs.path }}
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: |
+          set -e
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o /tmp/cmdtools.zip
+          unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
+          rm -rf "$ANDROID_HOME/cmdline-tools/latest"
+          mv /tmp/cmdtools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Download Godot 4.8 Linux & Export Templates
+        run: |
+          set -e
+          GODOT_VER="4.8-stable"
+          mkdir -p /tmp/godot "$HOME/.local/share/godot/export_templates/${GODOT_VER}"
+
+          curl -fSL "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          mv /tmp/godot/Godot_v*_linux.x86_64 /usr/local/bin/godot
+          chmod +x /usr/local/bin/godot
+
+          curl -fSL "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_export_templates.tpz" -o /tmp/templates.zip
+          unzip -q /tmp/templates.zip -d /tmp/templates
+          TPL_SRC=$(find /tmp/templates -name "android_debug.apk" -exec dirname {} \; | head -n 1)
+          cp -r "$TPL_SRC"/* "$HOME/.local/share/godot/export_templates/${GODOT_VER}/"
+
+      - name: Ensure build output folder exists
+        run: mkdir -p build/android
+
+      - name: Export Android Debug APK
+        run: godot --headless --verbose --export-debug "Android" build/android/game-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: redmi-14c-android12-apk
+          path: build/android/game-debug.apk
+          retention-days: 14
