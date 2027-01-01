@@ -1,18 +1,5 @@
-name: Build Godot Android APK
-
-on:
-  workflow_dispatch:
-  push:
-    branches: [ main, master ]
-
-jobs:
-  export-apk:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout project
-        uses: actions/checkout@v4
-
-      - name: Setup JDK 17
+- name: Setup JDK 17
+        id: java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,34 +7,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Install Android build-tools & platform 34
-        run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-
-      - name: Download Godot 4.8 Linux & Export Templates
-        run: |
-          mkdir -p /tmp/godot ~/.local/share/godot/export_templates
-          GODOT_VER="4.8-stable"
-          curl -fSL "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_linux.x86_64.zip" -o /tmp/godot.zip
-          unzip -q /tmp/godot.zip -d /tmp/godot
-          mv /tmp/godot/Godot_v*_linux.x86_64 /usr/local/bin/godot
-          chmod +x /usr/local/bin/godot
-
-          curl -fSL "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_export_templates.tpz" -o /tmp/templates.zip
-          unzip -q /tmp/templates.zip -d /tmp/templates
-          mv /tmp/templates/templates/* ~/.local/share/godot/export_templates/
-
-      - name: Ensure build output folder exists
-        run: mkdir -p build/android
-
-      - name: Export Android Debug APK
-        run: godot --headless --verbose --export-debug "Android" build/android/game-debug.apk
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
         with:
-          name: redmi-14c-android12-apk
-          path: build/android/game-debug.apk
-          retention-days: 14
+          cmdline-tools-version: "12266719"
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
+        env:
+          JAVA_HOME: ${{ steps.java.outputs.path }}
