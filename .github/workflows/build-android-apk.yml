@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout project
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup JDK 17
         id: java
@@ -52,11 +52,11 @@ jobs:
           TPL_SRC=$(find /tmp/templates -name "android_debug.apk" -exec dirname {} \; | head -n 1)
           cp -r "$TPL_SRC"/* "$HOME/.local/share/godot/export_templates/${GODOT_VER}/"
 
-      - name: Check export presets
-        run: ls -la export_presets.cfg || true
-
-      - name: Ensure build output folder exists
-        run: mkdir -p build/android
+      - name: Verify Android preset & output folder
+        run: |
+          set -euo pipefail
+          grep -q 'name="Android"' export_presets.cfg
+          mkdir -p build/android
 
       - name: Export Android Debug APK
         run: godot --headless --verbose --export-debug "Android" build/android/game-debug.apk
